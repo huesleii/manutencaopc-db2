@@ -193,3 +193,14 @@ GO
 ALTER TABLE [pagamento]
   ADD CONSTRAINT [fk_pagamento_os] FOREIGN KEY ([cod_os]) REFERENCES [ordem_servico] ([cod_os]);
 GO
+
+
+-- ÍNDICES NÃO-CLUSTERIZADOS — PERGUNTA DE NEGÓCIO 1
+CREATE NONCLUSTERED INDEX [ix_ordem_servico_status]
+ON [dbo].[ordem_servico] ([status]);
+GO
+
+CREATE NONCLUSTERED INDEX [ix_os_servico_cod_servico]
+ON [dbo].[os_servico] ([cod_servico])
+INCLUDE ([quantidade], [valor_unitario]);
+GO

@@ -47,6 +47,10 @@ O banco foi modelado respeitando as 3 Formas Normais (3FN), mas possui duas queb
 - O que faz: Valida a OS, registra o diagnóstico técnico, atualiza o valor_total chamando a function fn_calcular_total_os, preenche a data de fechamento e muda o status para concluida dentro de uma transação.
 - Por que existe: Garante que o fechamento de uma OS ocorra de forma atômica (tudo ou nada), impedindo que uma OS seja encerrada sem diagnóstico ou com valor total desatualizado.
 
+## Perguntas de Negócio
+
+### Pergunta 1 — Quanto dinheiro cada serviço do nosso catálogo (formatação, limpeza, reparo de placa, etc.) já gerou de receita nas ordens de serviço concluídas?
+
 ## Aplicação CRUD
 - Tabela gerenciada: cliente
 - Tecnologias utilizadas: Python (Flask), HTML/CSS (Bootstrap) e driver `pyodbc` para conexão com o SQL Server.
