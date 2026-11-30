@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>CRUD Clientes - Assistência Técnica</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<div class="container py-4">
+    <h2 class="mb-4">Cadastro de Clientes — Assistência Técnica</h2>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <!-- Formulário de Cadastro / Edição -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-dark text-white">
+            {{ "Editar Cliente #" ~ cliente_edicao.cod_cliente if cliente_edicao else "Novo Cliente" }}
+        </div>
+        <div class="card-body">
+            <form action="{{ url_for('salvar') }}" method="POST" class="row g-3">
+                <input type="hidden" name="cod_cliente" value="{{ cliente_edicao.cod_cliente if cliente_edicao else '' }}">
+
+                <div class="col-md-6">
+                    <label class="form-label">Nome / Razão Social *</label>
+                    <input type="text" name="nome" class="form-control" maxlength="100" required
+                           value="{{ cliente_edicao.nome if cliente_edicao else '' }}">
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">CPF ou CNPJ (somente números) *</label>
+                    <input type="text" name="cpf_cnpj" class="form-control" minlength="11" maxlength="14" required
+                           value="{{ cliente_edicao.cpf_cnpj if cliente_edicao else '' }}">
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">Telefone *</label>
+                    <input type="text" name="telefone" class="form-control" maxlength="15" required
+                           value="{{ cliente_edicao.telefone if cliente_edicao else '' }}">
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">E-mail</label>
+                    <input type="email" name="email" class="form-control" maxlength="100"
+                           value="{{ cliente_edicao.email if cliente_edicao and cliente_edicao.email else '' }}">
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Cidade *</label>
+                    <input type="text" name="cidade" class="form-control" maxlength="60" required
+                           value="{{ cliente_edicao.cidade if cliente_edicao else '' }}">
+                </div>
+
+                <div class="col-12">
+                    <button type="submit" class="btn btn-primary">
+                        {{ "Atualizar" if cliente_edicao else "Cadastrar" }}
+                    </button>
+                    {% if cliente_edicao %}
+                        <a href="{{ url_for('index') }}" class="btn btn-secondary">Cancelar</a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Tabela de Listagem -->
+    <div class="card shadow-sm">
+        <div class="card-header bg-secondary text-white">Clientes Cadastrados</div>
+        <div class="table-responsive">
+            <table class="table table-striped table-hover mb-0 align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>Nome</th>
+                        <th>CPF/CNPJ</th>
+                        <th>Telefone</th>
+                        <th>E-mail</th>
+                        <th>Cidade</th>
+                        <th>Cadastro</th>
+                        <th class="text-end">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in clientes %}
+                    <tr>
+                        <td>{{ c.cod_cliente }}</td>
+                        <td>{{ c.nome }}</td>
+                        <td>{{ c.cpf_cnpj }}</td>
+                        <td>{{ c.telefone }}</td>
+                        <td>{{ c.email or "-" }}</td>
+                        <td>{{ c.cidade }}</td>
+                        <td>{{ c.data_cadastro.strftime('%d/%m/%Y %H:%M') if c.data_cadastro else '-' }}</td>
+                        <td class="text-end">
+                            <a href="{{ url_for('index', edit=c.cod_cliente) }}" class="btn btn-sm btn-warning">Editar</a>
+                            <form action="{{ url_for('excluir', cod_cliente=c.cod_cliente) }}" method="POST" class="d-inline"
+                                  onsubmit="return confirm('Deseja realmente excluir este cliente?');">
+                                <button type="submit" class="btn btn-sm btn-danger">Excluir</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="8" class="text-center py-3">Nenhum cliente cadastrado.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>

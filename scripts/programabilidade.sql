@@ -1,4 +1,4 @@
--- 1. FUNCTION: Soma o valor dos servicos e das pecas de uma Ordem de Servico
+-- 1 FUNCTION: Soma o valor dos servicos e das pecas de uma Ordem de Servico
 
 CREATE OR ALTER FUNCTION [dbo].[fn_calcular_total_os] (@cod_os INT)
 RETURNS DECIMAL(10, 2)
@@ -19,7 +19,7 @@ BEGIN
 END;
 GO
 
--- 2. TRIGGER: Grava no historico sempre que uma OS e aberta ou muda de status
+-- 2 TRIGGER: Grava no historico sempre que uma OS e aberta ou muda de status
 
 CREATE OR ALTER TRIGGER [dbo].[trg_historico_status_os]
 ON [ordem_servico]
@@ -57,7 +57,7 @@ BEGIN
 END;
 GO
 
--- 3. STORED PROCEDURE: Conclui uma OS, calcula o valor total e preenche diagnostico
+-- 3 STORED PROCEDURE: Conclui uma OS, calcula o valor total e preenche diagnostico
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_concluir_ordem_servico]
     @cod_os INT,
@@ -82,3 +82,15 @@ BEGIN
     WHERE [cod_os] = @cod_os;
 END;
 GO
+
+-- 1 Testa a Function
+SELECT [dbo].[fn_calcular_total_os](1) AS Total_OS_1;
+
+-- 2 Testa a Procedure, conclui a OS 13 e dispara a Trigger automaticamente
+EXEC [dbo].[sp_concluir_ordem_servico] 
+    @cod_os = 13, 
+    @cod_tecnico = 12, 
+    @diagnostico = 'Conector USB-C substituído e testado.';
+
+-- 3 Confere se a Trigger gravou a mudança de status da OS 13 no histórico
+SELECT * FROM [historico_status_os] WHERE [cod_os] = 13;
