@@ -1,0 +1,168 @@
+Table cliente {
+  cod_cliente   int [pk, increment]
+  nome          varchar(100) [not null]
+  cpf_cnpj      varchar(14) [not null, unique]
+  telefone      varchar(15)
+  email         varchar(100)
+  cidade        varchar(60)
+  data_cadastro datetime2(0) [not null, default: `getdate()`]
+}
+
+Table funcionario {
+  cod_funcionario smallint [pk, increment]
+  nome            varchar(100) [not null]
+  cpf             char(11) [not null, unique]
+  funcao          varchar(10) [not null]
+  data_admissao   date [not null]
+  ativo           bit [not null, default: 1]
+
+  checks {
+    `funcao in ('atendente','tecnico')` [name: 'ck_funcionario_funcao']
+  }
+}
+
+Table tipo_equipamento {
+  cod_tipo_equipamento smallint [pk, increment]
+  descricao            varchar(40) [not null, unique]
+}
+
+Table marca {
+  cod_marca smallint [pk, increment]
+  nome      varchar(40) [not null, unique]
+}
+
+Table equipamento {
+  cod_equipamento      int [pk, increment]
+  cod_cliente          int [not null]
+  cod_tipo_equipamento smallint [not null]
+  cod_marca            smallint [not null]
+  modelo               varchar(60) [not null]
+  numero_serie         varchar(40) [unique]
+}
+
+Table ordem_servico {
+  cod_os           int [pk, increment]
+  cod_equipamento  int [not null]
+  cod_atendente    smallint [not null]
+  cod_tecnico      smallint
+  status           varchar(20) [not null, default: 'aberta']
+  data_abertura    datetime2(0) [not null, default: `getdate()`]
+  data_fechamento  datetime2(0)
+  defeito_relatado varchar(500) [not null]
+  diagnostico      varchar(500)
+  valor_total      decimal(10,2) [not null, default: 0]
+
+  checks {
+    `status in ('aberta','em analise','aguardando peca','concluida','cancelada')` [name: 'ck_os_status']
+    `valor_total >= 0` [name: 'ck_os_valor_total']
+    `data_fechamento is null or data_fechamento >= data_abertura` [name: 'ck_os_datas']
+  }
+}
+
+Table historico_status_os {
+  cod_historico   int [pk, increment]
+  cod_os          int [not null]
+  cod_funcionario smallint [not null]
+  status_anterior varchar(20)
+  status_novo     varchar(20) [not null]
+  observacao      varchar(255)
+  data_mudanca    datetime2(0) [not null, default: `getdate()`]
+
+  checks {
+    `status_novo in ('aberta','em analise','aguardando peca','concluida','cancelada')` [name: 'ck_hist_status_novo']
+    `status_anterior is null or status_anterior in ('aberta','em analise','aguardando peca','concluida','cancelada')` [name: 'ck_hist_status_ant']
+  }
+}
+
+Table servico {
+  cod_servico  smallint [pk, increment]
+  nome         varchar(80) [not null, unique]
+  valor_padrao decimal(8,2) [not null]
+
+  checks {
+    `valor_padrao >= 0` [name: 'ck_servico_valor']
+  }
+}
+
+Table os_servico {
+  cod_os         int [not null]
+  cod_servico    smallint [not null]
+  quantidade     tinyint [not null, default: 1]
+  valor_unitario decimal(8,2) [not null]
+
+  indexes {
+    (cod_os, cod_servico) [pk]
+  }
+
+  checks {
+    `quantidade > 0` [name: 'ck_os_servico_qtd']
+    `valor_unitario >= 0` [name: 'ck_os_servico_valor']
+  }
+}
+
+Table fornecedor {
+  cod_fornecedor smallint [pk, increment]
+  nome           varchar(100) [not null]
+  cnpj           char(14) [not null, unique]
+  telefone       varchar(15)
+}
+
+Table peca {
+  cod_peca       int [pk, increment]
+  cod_fornecedor smallint [not null]
+  nome           varchar(80) [not null]
+  preco_custo    decimal(8,2) [not null]
+  preco_venda    decimal(8,2) [not null]
+  qtd_estoque    smallint [not null, default: 0]
+
+  checks {
+    `preco_custo >= 0` [name: 'ck_peca_custo']
+    `preco_venda >= preco_custo` [name: 'ck_peca_venda']
+    `qtd_estoque >= 0` [name: 'ck_peca_estoque']
+  }
+}
+
+Table os_peca {
+  cod_os         int [not null]
+  cod_peca       int [not null]
+  quantidade     smallint [not null, default: 1]
+  valor_unitario decimal(8,2) [not null]
+
+  indexes {
+    (cod_os, cod_peca) [pk]
+  }
+
+  checks {
+    `quantidade > 0` [name: 'ck_os_peca_qtd']
+    `valor_unitario >= 0` [name: 'ck_os_peca_valor']
+  }
+}
+
+Table pagamento {
+  cod_pagamento   int [pk, increment]
+  cod_os          int [not null]
+  forma_pagamento varchar(10) [not null]
+  valor           decimal(10,2) [not null]
+  data_pagamento  datetime2(0) [not null, default: `getdate()`]
+
+  checks {
+    `forma_pagamento in ('dinheiro','pix','debito','credito','boleto')` [name: 'ck_pagamento_forma']
+    `valor > 0` [name: 'ck_pagamento_valor']
+  }
+}
+
+// Relacionamentos (FK)
+Ref: equipamento.cod_cliente > cliente.cod_cliente
+Ref: equipamento.cod_tipo_equipamento > tipo_equipamento.cod_tipo_equipamento
+Ref: equipamento.cod_marca > marca.cod_marca
+Ref: ordem_servico.cod_equipamento > equipamento.cod_equipamento
+Ref: ordem_servico.cod_atendente > funcionario.cod_funcionario
+Ref: ordem_servico.cod_tecnico > funcionario.cod_funcionario
+Ref: historico_status_os.cod_os > ordem_servico.cod_os
+Ref: historico_status_os.cod_funcionario > funcionario.cod_funcionario
+Ref: os_servico.cod_os > ordem_servico.cod_os
+Ref: os_servico.cod_servico > servico.cod_servico
+Ref: peca.cod_fornecedor > fornecedor.cod_fornecedor
+Ref: os_peca.cod_os > ordem_servico.cod_os
+Ref: os_peca.cod_peca > peca.cod_peca
+Ref: pagamento.cod_os > ordem_servico.cod_os
